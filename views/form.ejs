@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-contenu">
+          <h1>Formulaire demande congé</h1>
+          <ul class="menu-principal">
+            <li>
+              <a href="/conges/new" class="nav-link">Formulaire demande</a>
+            </li>
+            <li><a href="/conges">Consulater demande</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="container">
+        <div class="formulaire">
+          <form action="/conges" method="POST">
+            <label>Name</label>
+            <input type="text" name="employee_name" value="<%= demande ? demande.employee_name : '' %>"/>
+
+            <label>Code</label>
+            <input type="text" name="employee_code" value="<%= demande ? demande.employee_code : '' %>"/>
+
+            <label>Date start</label>
+            <input type="date" name="start_date" value="<%= demande ? demande.start_date : '' %>"/>
+
+            <label>Date end</label>
+            <input type="date" name="end_date" value="<%= demande ? demande.end_date : '' %>"/>
+
+            <label>Motif</label>
+            <input type="text" name="motif" value="<%= demande ? demande.motif : '' %>"/>
+
+            <button type="submit">Soumettre</button>
+          </form>
+          <% if (errors && errors.length > 0) { %>
+            <div class="message-error"><%= errors[0] %></div>
+            <% } %>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

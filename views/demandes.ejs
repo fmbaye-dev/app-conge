@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <header>
+      <div class="container">
+        <div class="header-contenu">
+          <h1>Demande congé</h1>
+          <ul class="menu-principal">
+            <li>
+              <a href="/conges/new" class="nav-link">Formulaire demande</a>
+            </li>
+            <li><a href="/conges">Consulater demande</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="container">
+        <div class="listeDemandes">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Motif</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% demandes.forEach(demande => { %>
+                <tr>
+                  <td><%= demande.employee_name %></td>
+                  <td><%= demande.employee_code %></td>
+                  <td><%= new Date(demande.start_date).toLocaleDateString('fr-FR')%></td>
+                  <td><%= new Date(demande.end_date).toLocaleDateString('fr-FR')%></td>
+                  <td><%= demande.motif %></td>
+                  <td>
+                    <% if (demande.status === 'EN_ATTENTE') { %>
+                      <a href="/conges/<%= demande.id %>/edit">Modifier</a>
+                        <form action="/conges/<%= demande.id %>/delete" method="POST"
+                            onsubmit="return confirm ('Voulez-vous supprimer ce produit ?')">
+                        <button type="submit">Supprimer</button>
+                        </form>
+                    <% } %>
+                </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+          
+        </div>
+      </div>
+    </main>
+</body>
+</html>
