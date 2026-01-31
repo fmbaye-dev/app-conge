@@ -57,6 +57,11 @@ app.get("/conges", (req, res) => {
   }
 });
 
+function formatDateForInput(date) {
+  if (!date) return "";
+  return new Date(date).toISOString().split("T")[0];
+}
+
 // GET /conges/new
 app.get("/conges/new", (req, res) => {
   // TODO: Afficher le formulaire
@@ -68,6 +73,9 @@ app.post("/conges", (req, res) => {
   // TODO: récupérer données, valider dates, insérer (EN_ATTENTE)
   const { employee_name, employee_code, start_date, end_date, motif } =
     req.body;
+
+      const start_date_formatted = formatDateForInput(start_date);
+      const end_date_formatted = formatDateForInput(end_date);
 
   if (!employee_name || !employee_code || !start_date || !end_date || !motif) {
     res.render("form.ejs", {
@@ -93,7 +101,13 @@ app.post("/conges", (req, res) => {
 
   connection.query(
     "insert into conge (employee_name, employee_code, start_date, end_date, motif, status) values (?, ?, ?, ?, ?, 'EN_ATTENTE')",
-    [employee_name, employee_code, start_date, end_date, motif],
+    [
+      employee_name,
+      employee_code,
+      start_date_formatted,
+      end_date_formatted,
+      motif,
+    ],
     (err, result) => {
       if (err) throw err;
       res.redirect("/conges");
@@ -105,27 +119,31 @@ app.post("/conges", (req, res) => {
 app.get("/conges/:id/edit", (req, res) => {
   // TODO: vérifier existence, vérifier status EN ATTENTE
   const id = req.params.id;
-  connection.query("select * from conge where id = ?", [id], (err, results) => {
-    if (err) throw err;
-    if (results.length === 0) {
-      res.render("form", {
-        demande: null,
-        errors: ["Demande de congé non trouvée"],
-      });
-    }
-    const demande = results[0];
-    if (demande.status !== "EN_ATTENTE") {
-      res.render("form", {
-        demande: null,
-        errors: ["Seules les demandes en attente peuvent être modifiées"],
-      });
-    }
-    console.log(demande.start_date);
-    console.log(demande.end_date);
-    
-    
-    res.render("form", { demande: demande, errors: [] });
-  });
+  connection.query(
+    "select * from conge where id = ? ",
+    [id],
+    (err, results) => {
+      if (err) throw err;
+      if (results.length === 0) {
+        res.render("form", {
+          demande: null,
+          errors: ["Demande de congé non trouvée"],
+        });
+      }
+
+      const demande = results[0];
+      if (demande.status !== "EN_ATTENTE") {
+        res.render("form", {
+          demande: null,
+          errors: ["Seules les demandes en attente peuvent être modifiées"],
+        });
+      }
+      demande.start_date = formatDateForInput(demande.start_date);
+      demande.end_date = formatDateForInput(demande.end_date);
+
+      res.render("form", { demande: demande, errors: [] });
+    },
+  );
 });
 
 // POST /conges/:id
